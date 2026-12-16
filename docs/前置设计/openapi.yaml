@@ -1,0 +1,997 @@
+openapi: 3.0.3
+info:
+  title: 寻物记校园失物招领平台 API
+  version: 1.0.0
+  description: |
+    课程项目开工契约。所有时间为 ISO 8601 UTC；分页从 1 开始。
+    私密核验信息只通过相关方接口返回，禁止进入公开详情和相似推荐。
+servers:
+  - url: http://localhost:8080/api/v1
+    description: 本地后端
+  - url: http://localhost:3000/api/v1
+    description: 本地 Mock
+tags:
+  - name: Auth
+  - name: Categories
+  - name: Items
+  - name: Claims
+  - name: Similarity
+  - name: Reports
+  - name: Notifications
+  - name: Admin
+
+paths:
+  /auth/login:
+    post:
+      tags: [Auth]
+      summary: 账号密码登录
+      operationId: login
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+      responses:
+        '200':
+          description: 登录成功
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessEnvelope'
+                  - type: object
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/LoginResult'
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '422': { $ref: '#/components/responses/ValidationError' }
+
+  /auth/logout:
+    post:
+      tags: [Auth]
+      summary: 退出当前会话
+      operationId: logout
+      responses:
+        '204': { description: 已退出 }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+
+  /auth/me:
+    get:
+      tags: [Auth]
+      summary: 获取当前用户
+      operationId: getCurrentUser
+      responses:
+        '200':
+          description: 当前用户
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessEnvelope'
+                  - type: object
+                    properties:
+                      data: { $ref: '#/components/schemas/UserProfile' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+
+  /categories:
+    get:
+      tags: [Categories]
+      summary: 获取启用分类
+      operationId: listCategories
+      security: []
+      responses:
+        '200':
+          description: 分类列表
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessEnvelope'
+                  - type: object
+                    properties:
+                      data:
+                        type: array
+                        items: { $ref: '#/components/schemas/Category' }
+
+  /items:
+    get:
+      tags: [Items]
+      summary: 查询公开记录
+      operationId: listPublicItems
+      security: []
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/Size'
+        - $ref: '#/components/parameters/Keyword'
+        - name: itemType
+          in: query
+          schema: { $ref: '#/components/schemas/ItemType' }
+        - name: categoryId
+          in: query
+          schema: { type: string, format: uuid }
+        - name: locationCode
+          in: query
+          schema: { type: string, maxLength: 32 }
+        - name: occurredFrom
+          in: query
+          schema: { type: string, format: date-time }
+        - name: occurredTo
+          in: query
+          schema: { type: string, format: date-time }
+        - name: sort
+          in: query
+          schema:
+            type: string
+            enum: ['createdAt,desc', 'occurredStartAt,desc', 'relevance,desc']
+            default: 'createdAt,desc'
+      responses:
+        '200':
+          description: 仅返回 PUBLIC 且 OPEN/MATCHING 的记录
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessEnvelope'
+                  - type: object
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/ItemPage'
+        '422': { $ref: '#/components/responses/ValidationError' }
+    post:
+      tags: [Items]
+      summary: 创建遗失或拾获记录
+      operationId: createItem
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ItemUpsertRequest' }
+      responses:
+        '201':
+          description: 创建成功，默认进入 PENDING_REVIEW
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessEnvelope'
+                  - type: object
+                    properties:
+                      data: { $ref: '#/components/schemas/OwnedItemDetail' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '422': { $ref: '#/components/responses/ValidationError' }
+
+  /items/{itemId}:
+    parameters:
+      - $ref: '#/components/parameters/ItemId'
+    get:
+      tags: [Items]
+      summary: 获取公开记录详情
+      operationId: getPublicItem
+      security: []
+      responses:
+        '200':
+          description: 公开详情，不包含私密线索
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessEnvelope'
+                  - type: object
+                    properties:
+                      data: { $ref: '#/components/schemas/ItemDetail' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    patch:
+      tags: [Items]
+      summary: 修改本人记录并可重新提交审核
+      operationId: updateItem
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              allOf:
+                - $ref: '#/components/schemas/ItemUpsertRequest'
+                - type: object
+                  required: [version]
+                  properties:
+                    version: { type: integer, minimum: 0 }
+      responses:
+        '200':
+          description: 修改成功
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessEnvelope'
+                  - type: object
+                    properties:
+                      data: { $ref: '#/components/schemas/OwnedItemDetail' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '422': { $ref: '#/components/responses/ValidationError' }
+
+  /items/{itemId}/close:
+    post:
+      tags: [Items]
+      summary: 关闭本人记录
+      operationId: closeItem
+      parameters:
+        - $ref: '#/components/parameters/ItemId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [reason, version]
+              properties:
+                reason: { type: string, minLength: 2, maxLength: 300 }
+                version: { type: integer, minimum: 0 }
+      responses:
+        '200':
+          description: 已关闭，活跃申请同步结束
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ItemResponse' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+
+  /me/items:
+    get:
+      tags: [Items]
+      summary: 获取我的全部记录
+      operationId: listMyItems
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/Size'
+        - name: status
+          in: query
+          schema: { $ref: '#/components/schemas/ItemStatus' }
+      responses:
+        '200':
+          description: 包含待审核、驳回和隐藏记录
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessEnvelope'
+                  - type: object
+                    properties:
+                      data:
+                        type: object
+                        required: [content, page]
+                        properties:
+                          content:
+                            type: array
+                            items: { $ref: '#/components/schemas/OwnedItemDetail' }
+                          page: { $ref: '#/components/schemas/PageMeta' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+
+  /items/{itemId}/claims:
+    parameters:
+      - $ref: '#/components/parameters/ItemId'
+    post:
+      tags: [Claims]
+      summary: 对拾获记录提交认领申请
+      operationId: createClaim
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [proofNote]
+              properties:
+                proofNote: { type: string, minLength: 20, maxLength: 800 }
+      responses:
+        '201':
+          description: 申请创建成功
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ClaimResponse' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '422': { $ref: '#/components/responses/ValidationError' }
+    get:
+      tags: [Claims]
+      summary: 发布者查看某记录收到的申请
+      operationId: listClaimsForOwnedItem
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/Size'
+      responses:
+        '200':
+          description: 发布者或管理员可访问，包含私密证明
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessEnvelope'
+                  - type: object
+                    properties:
+                      data:
+                        type: object
+                        properties:
+                          content:
+                            type: array
+                            items: { $ref: '#/components/schemas/ClaimDetail' }
+                          page: { $ref: '#/components/schemas/PageMeta' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /me/claims:
+    get:
+      tags: [Claims]
+      summary: 查看我提交的申请
+      operationId: listMyClaims
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/Size'
+        - name: status
+          in: query
+          schema: { $ref: '#/components/schemas/ClaimStatus' }
+      responses:
+        '200':
+          description: 我的申请
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessEnvelope'
+                  - type: object
+                    properties:
+                      data:
+                        type: object
+                        properties:
+                          content:
+                            type: array
+                            items: { $ref: '#/components/schemas/ClaimDetail' }
+                          page: { $ref: '#/components/schemas/PageMeta' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+
+  /claims/{claimId}/decision:
+    patch:
+      tags: [Claims]
+      summary: 处理认领申请
+      operationId: decideClaim
+      parameters:
+        - $ref: '#/components/parameters/ClaimId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [action, version]
+              properties:
+                action:
+                  type: string
+                  enum: [REQUEST_MORE_INFO, APPROVE, REJECT]
+                decisionNote: { type: string, maxLength: 500 }
+                version: { type: integer, minimum: 0 }
+      responses:
+        '200':
+          description: 处理成功；请求补充或拒绝时 decisionNote 必填
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ClaimResponse' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '422': { $ref: '#/components/responses/ValidationError' }
+
+  /claims/{claimId}/supplement:
+    post:
+      tags: [Claims]
+      summary: 申请人补充证明
+      operationId: supplementClaim
+      parameters:
+        - $ref: '#/components/parameters/ClaimId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [supplementNote, version]
+              properties:
+                supplementNote: { type: string, minLength: 10, maxLength: 800 }
+                version: { type: integer, minimum: 0 }
+      responses:
+        '200':
+          description: 已补充并回到 PENDING
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ClaimResponse' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '409': { $ref: '#/components/responses/Conflict' }
+
+  /claims/{claimId}/withdraw:
+    post:
+      tags: [Claims]
+      summary: 申请人撤回申请
+      operationId: withdrawClaim
+      parameters:
+        - $ref: '#/components/parameters/ClaimId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [version]
+              properties:
+                note: { type: string, maxLength: 300 }
+                version: { type: integer, minimum: 0 }
+      responses:
+        '200':
+          description: 已撤回
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ClaimResponse' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '409': { $ref: '#/components/responses/Conflict' }
+
+  /items/{itemId}/similar:
+    post:
+      tags: [Similarity]
+      summary: 获取相反类型的相似公开记录
+      operationId: findSimilarItems
+      parameters:
+        - $ref: '#/components/parameters/ItemId'
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                limit: { type: integer, minimum: 1, maximum: 10, default: 5 }
+      responses:
+        '200':
+          description: 正常或降级均返回 200，并通过 mode/degraded 标识
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessEnvelope'
+                  - type: object
+                    properties:
+                      data: { $ref: '#/components/schemas/SimilarityResult' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '429': { $ref: '#/components/responses/TooManyRequests' }
+
+  /items/{itemId}/reports:
+    post:
+      tags: [Reports]
+      summary: 举报记录
+      operationId: createReport
+      parameters:
+        - $ref: '#/components/parameters/ItemId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ReportCreateRequest' }
+      responses:
+        '201':
+          description: 举报已提交
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ReportResponse' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '422': { $ref: '#/components/responses/ValidationError' }
+
+  /notifications:
+    get:
+      tags: [Notifications]
+      summary: 获取我的站内通知
+      operationId: listNotifications
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/Size'
+        - name: unreadOnly
+          in: query
+          schema: { type: boolean, default: false }
+      responses:
+        '200':
+          description: 通知列表和未读数
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessEnvelope'
+                  - type: object
+                    properties:
+                      data:
+                        type: object
+                        properties:
+                          content:
+                            type: array
+                            items: { $ref: '#/components/schemas/Notification' }
+                          unreadCount: { type: integer, minimum: 0 }
+                          page: { $ref: '#/components/schemas/PageMeta' }
+
+  /notifications/{notificationId}/read:
+    patch:
+      tags: [Notifications]
+      summary: 标记通知已读
+      operationId: markNotificationRead
+      parameters:
+        - name: notificationId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '204': { description: 已标记 }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /admin/items/review-queue:
+    get:
+      tags: [Admin]
+      summary: 获取待审核记录
+      operationId: listReviewQueue
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/Size'
+      responses:
+        '200':
+          description: 管理员审核队列
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessEnvelope'
+                  - type: object
+                    properties:
+                      data:
+                        type: object
+                        properties:
+                          content:
+                            type: array
+                            items: { $ref: '#/components/schemas/OwnedItemDetail' }
+                          page: { $ref: '#/components/schemas/PageMeta' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
+  /admin/items/{itemId}/review:
+    patch:
+      tags: [Admin]
+      summary: 审核通过或驳回记录
+      operationId: reviewItem
+      parameters:
+        - $ref: '#/components/parameters/ItemId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [action, version]
+              properties:
+                action: { type: string, enum: [APPROVE, REJECT] }
+                reviewNote: { type: string, maxLength: 300 }
+                version: { type: integer, minimum: 0 }
+      responses:
+        '200':
+          description: 审核完成；驳回时 reviewNote 必填
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ItemResponse' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '422': { $ref: '#/components/responses/ValidationError' }
+
+  /admin/items/{itemId}/visibility:
+    patch:
+      tags: [Admin]
+      summary: 隐藏或恢复记录
+      operationId: changeItemVisibility
+      parameters:
+        - $ref: '#/components/parameters/ItemId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [visibilityStatus, reason, version]
+              properties:
+                visibilityStatus: { $ref: '#/components/schemas/VisibilityStatus' }
+                reason: { type: string, minLength: 2, maxLength: 300 }
+                version: { type: integer, minimum: 0 }
+      responses:
+        '200':
+          description: 可见性已变更并写审计日志
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ItemResponse' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '409': { $ref: '#/components/responses/Conflict' }
+
+  /admin/reports:
+    get:
+      tags: [Admin]
+      summary: 获取举报列表
+      operationId: listAdminReports
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/Size'
+        - name: status
+          in: query
+          schema: { type: string, enum: [PENDING, RESOLVED, IGNORED] }
+      responses:
+        '200':
+          description: 举报列表
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessEnvelope'
+                  - type: object
+                    properties:
+                      data:
+                        type: object
+                        properties:
+                          content:
+                            type: array
+                            items: { $ref: '#/components/schemas/ReportDetail' }
+                          page: { $ref: '#/components/schemas/PageMeta' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
+  /admin/reports/{reportId}/resolution:
+    patch:
+      tags: [Admin]
+      summary: 处理举报
+      operationId: resolveReport
+      parameters:
+        - name: reportId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [status, action, resolutionNote]
+              properties:
+                status: { type: string, enum: [RESOLVED, IGNORED] }
+                action: { type: string, enum: [NONE, HIDE, RESTORE, CLOSE, REQUEST_EDIT] }
+                resolutionNote: { type: string, minLength: 2, maxLength: 500 }
+      responses:
+        '200':
+          description: 举报已处理
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ReportResponse' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  parameters:
+    Page:
+      name: page
+      in: query
+      schema: { type: integer, minimum: 1, default: 1 }
+    Size:
+      name: size
+      in: query
+      schema: { type: integer, minimum: 1, maximum: 100, default: 20 }
+    Keyword:
+      name: keyword
+      in: query
+      schema: { type: string, maxLength: 80 }
+    ItemId:
+      name: itemId
+      in: path
+      required: true
+      schema: { type: string, format: uuid }
+    ClaimId:
+      name: claimId
+      in: path
+      required: true
+      schema: { type: string, format: uuid }
+  responses:
+    Unauthorized:
+      description: 未登录、令牌无效或已过期
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ErrorEnvelope' }
+          example: { success: false, error: { code: UNAUTHORIZED, message: 请先登录, requestId: req-demo-001 } }
+    Forbidden:
+      description: 已登录但无操作权限
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ErrorEnvelope' }
+    NotFound:
+      description: 资源不存在或当前用户不可见
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ErrorEnvelope' }
+    Conflict:
+      description: 重复申请、非法状态迁移或版本冲突
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ErrorEnvelope' }
+    ValidationError:
+      description: 请求字段校验失败
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ErrorEnvelope' }
+    TooManyRequests:
+      description: 请求过于频繁
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ErrorEnvelope' }
+  schemas:
+    SuccessEnvelope:
+      type: object
+      required: [success, data]
+      properties:
+        success: { type: boolean, example: true }
+        data: {}
+    ErrorEnvelope:
+      type: object
+      required: [success, error]
+      properties:
+        success: { type: boolean, example: false }
+        error:
+          type: object
+          required: [code, message, requestId]
+          properties:
+            code:
+              type: string
+              example: VALIDATION_ERROR
+            message:
+              type: string
+              example: 请求参数不符合要求
+            fieldErrors:
+              type: array
+              items:
+                type: object
+                required: [field, message]
+                properties:
+                  field: { type: string, example: title }
+                  message: { type: string, example: 标题长度应为 2–80 个字符 }
+            requestId: { type: string, example: req-demo-001 }
+    ItemResponse:
+      allOf:
+        - $ref: '#/components/schemas/SuccessEnvelope'
+        - type: object
+          properties:
+            data: { $ref: '#/components/schemas/OwnedItemDetail' }
+    ClaimResponse:
+      allOf:
+        - $ref: '#/components/schemas/SuccessEnvelope'
+        - type: object
+          properties:
+            data: { $ref: '#/components/schemas/ClaimDetail' }
+    ReportResponse:
+      allOf:
+        - $ref: '#/components/schemas/SuccessEnvelope'
+        - type: object
+          properties:
+            data: { $ref: '#/components/schemas/ReportDetail' }
+    LoginRequest:
+      type: object
+      required: [account, password]
+      properties:
+        account: { type: string, minLength: 4, maxLength: 32, example: demo_chen }
+        password: { type: string, minLength: 8, maxLength: 72, format: password, example: Demo123! }
+    LoginResult:
+      type: object
+      required: [accessToken, tokenType, expiresIn, user]
+      properties:
+        accessToken: { type: string, example: mock.jwt.token }
+        tokenType: { type: string, enum: [Bearer] }
+        expiresIn: { type: integer, example: 7200 }
+        user: { $ref: '#/components/schemas/UserProfile' }
+    UserSummary:
+      type: object
+      required: [id, displayName]
+      properties:
+        id: { type: string, format: uuid }
+        displayName: { type: string, maxLength: 30 }
+        avatarUrl: { type: string, nullable: true }
+    UserProfile:
+      allOf:
+        - $ref: '#/components/schemas/UserSummary'
+        - type: object
+          required: [account, role, status, createdAt]
+          properties:
+            account: { type: string }
+            role: { type: string, enum: [USER, ADMIN] }
+            status: { type: string, enum: [ACTIVE, DISABLED] }
+            createdAt: { type: string, format: date-time }
+    Category:
+      type: object
+      required: [id, code, name, sortOrder, enabled]
+      properties:
+        id: { type: string, format: uuid }
+        code: { type: string, example: ELECTRONICS }
+        name: { type: string, example: 数码产品 }
+        icon: { type: string, nullable: true, example: smartphone }
+        sortOrder: { type: integer }
+        enabled: { type: boolean }
+    ItemType:
+      type: string
+      enum: [LOST, FOUND]
+    ItemStatus:
+      type: string
+      enum: [PENDING_REVIEW, REJECTED, OPEN, MATCHING, RETURNED, CLOSED]
+    VisibilityStatus:
+      type: string
+      enum: [PUBLIC, HIDDEN]
+    ClaimStatus:
+      type: string
+      enum: [PENDING, NEED_MORE_INFO, APPROVED, REJECTED, WITHDRAWN]
+    ItemUpsertRequest:
+      type: object
+      required: [itemType, categoryId, title, publicDescription, occurredStartAt, occurredEndAt, locationText, contactPolicy]
+      properties:
+        itemType: { $ref: '#/components/schemas/ItemType' }
+        categoryId: { type: string, format: uuid }
+        title: { type: string, minLength: 2, maxLength: 80 }
+        publicDescription: { type: string, minLength: 10, maxLength: 1000 }
+        privateHints: { type: string, maxLength: 500, nullable: true }
+        occurredStartAt: { type: string, format: date-time }
+        occurredEndAt: { type: string, format: date-time }
+        locationText: { type: string, minLength: 2, maxLength: 120 }
+        locationCode: { type: string, maxLength: 32, nullable: true }
+        contactPolicy: { type: string, enum: [PLATFORM_ONLY, AFTER_APPROVAL] }
+        imageIds:
+          type: array
+          maxItems: 5
+          items: { type: string, format: uuid }
+    ItemSummary:
+      type: object
+      required: [id, itemType, category, title, publicDescription, occurredStartAt, occurredEndAt, locationText, status, visibilityStatus, owner, createdAt, updatedAt, version]
+      properties:
+        id: { type: string, format: uuid }
+        itemType: { $ref: '#/components/schemas/ItemType' }
+        category: { $ref: '#/components/schemas/Category' }
+        title: { type: string }
+        publicDescription: { type: string }
+        occurredStartAt: { type: string, format: date-time }
+        occurredEndAt: { type: string, format: date-time }
+        locationText: { type: string }
+        locationCode: { type: string, nullable: true }
+        contactPolicy: { type: string, enum: [PLATFORM_ONLY, AFTER_APPROVAL] }
+        status: { $ref: '#/components/schemas/ItemStatus' }
+        visibilityStatus: { $ref: '#/components/schemas/VisibilityStatus' }
+        owner: { $ref: '#/components/schemas/UserSummary' }
+        coverImageUrl: { type: string, nullable: true }
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+        version: { type: integer, minimum: 0 }
+    ItemDetail:
+      allOf:
+        - $ref: '#/components/schemas/ItemSummary'
+        - type: object
+          properties:
+            images:
+              type: array
+              items:
+                type: object
+                properties:
+                  id: { type: string, format: uuid }
+                  url: { type: string }
+                  thumbnailUrl: { type: string, nullable: true }
+            claimable: { type: boolean }
+            claimDisabledReason: { type: string, nullable: true }
+    OwnedItemDetail:
+      allOf:
+        - $ref: '#/components/schemas/ItemDetail'
+        - type: object
+          properties:
+            privateHints: { type: string, nullable: true }
+            reviewNote: { type: string, nullable: true }
+            closedReason: { type: string, nullable: true }
+            activeClaimCount: { type: integer, minimum: 0 }
+    PageMeta:
+      type: object
+      required: [number, size, totalElements, totalPages]
+      properties:
+        number: { type: integer, minimum: 1 }
+        size: { type: integer, minimum: 1 }
+        totalElements: { type: integer, minimum: 0 }
+        totalPages: { type: integer, minimum: 0 }
+    ItemPage:
+      type: object
+      required: [content, page]
+      properties:
+        content:
+          type: array
+          items: { $ref: '#/components/schemas/ItemSummary' }
+        page: { $ref: '#/components/schemas/PageMeta' }
+    ClaimDetail:
+      type: object
+      required: [id, item, applicant, proofNote, status, version, createdAt, updatedAt]
+      properties:
+        id: { type: string, format: uuid }
+        item: { $ref: '#/components/schemas/ItemSummary' }
+        applicant: { $ref: '#/components/schemas/UserSummary' }
+        proofNote: { type: string }
+        supplementNote: { type: string, nullable: true }
+        status: { $ref: '#/components/schemas/ClaimStatus' }
+        handler: { allOf: [{ $ref: '#/components/schemas/UserSummary' }], nullable: true }
+        decisionNote: { type: string, nullable: true }
+        handledAt: { type: string, format: date-time, nullable: true }
+        version: { type: integer, minimum: 0 }
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+    SimilarityResult:
+      type: object
+      required: [sourceItemId, mode, degraded, disclaimer, candidates]
+      properties:
+        sourceItemId: { type: string, format: uuid }
+        mode: { type: string, enum: [LOCAL_BASELINE, EXTERNAL_AI] }
+        degraded: { type: boolean }
+        degradedReason: { type: string, nullable: true }
+        disclaimer: { type: string, example: 推荐仅供线索参考，请人工核验物品归属。 }
+        candidates:
+          type: array
+          maxItems: 10
+          items:
+            type: object
+            required: [item, score, level, factors]
+            properties:
+              item: { $ref: '#/components/schemas/ItemSummary' }
+              score: { type: number, format: float, minimum: 0, maximum: 1 }
+              level: { type: string, enum: [HIGH, MEDIUM, LOW] }
+              factors:
+                type: array
+                items:
+                  type: object
+                  required: [type, description, contribution]
+                  properties:
+                    type: { type: string, enum: [CATEGORY, KEYWORD, LOCATION, TIME] }
+                    description: { type: string }
+                    contribution: { type: number, format: float, minimum: 0, maximum: 1 }
+    ReportCreateRequest:
+      type: object
+      required: [reasonCode, description]
+      properties:
+        reasonCode: { type: string, enum: [FALSE_INFO, PRIVACY, SPAM, DUPLICATE, INAPPROPRIATE, OTHER] }
+        description: { type: string, minLength: 10, maxLength: 500 }
+    ReportDetail:
+      type: object
+      required: [id, itemId, reporter, reasonCode, description, status, createdAt]
+      properties:
+        id: { type: string, format: uuid }
+        itemId: { type: string, format: uuid }
+        reporter: { $ref: '#/components/schemas/UserSummary' }
+        reasonCode: { type: string }
+        description: { type: string }
+        status: { type: string, enum: [PENDING, RESOLVED, IGNORED] }
+        handler: { allOf: [{ $ref: '#/components/schemas/UserSummary' }], nullable: true }
+        resolutionAction: { type: string, nullable: true }
+        resolutionNote: { type: string, nullable: true }
+        createdAt: { type: string, format: date-time }
+        resolvedAt: { type: string, format: date-time, nullable: true }
+    Notification:
+      type: object
+      required: [id, type, title, content, targetType, targetId, isRead, createdAt]
+      properties:
+        id: { type: string, format: uuid }
+        type: { type: string }
+        title: { type: string }
+        content: { type: string }
+        targetType: { type: string, enum: [ITEM, CLAIM, REPORT] }
+        targetId: { type: string, format: uuid }
+        isRead: { type: boolean }
+        createdAt: { type: string, format: date-time }
+
+security:
+  - bearerAuth: []

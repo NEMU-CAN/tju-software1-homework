@@ -1,0 +1,481 @@
+{
+  "meta": {
+    "project": "寻物记",
+    "version": "1.0.0",
+    "generatedFor": "课程演示与前端联调",
+    "timezone": "API timestamps are UTC; display in Asia/Shanghai",
+    "notice": "全部人物、账号、物品及核验内容均为虚构数据"
+  },
+  "users": [
+    {
+      "id": "11111111-1111-4111-8111-111111111111",
+      "account": "admin_demo",
+      "displayName": "平台管理员",
+      "role": "ADMIN",
+      "status": "ACTIVE",
+      "avatarUrl": null,
+      "createdAt": "2026-12-01T01:00:00Z"
+    },
+    {
+      "id": "22222222-2222-4222-8222-222222222222",
+      "account": "demo_chen",
+      "displayName": "陈同学",
+      "role": "USER",
+      "status": "ACTIVE",
+      "avatarUrl": null,
+      "createdAt": "2026-12-01T02:00:00Z"
+    },
+    {
+      "id": "33333333-3333-4333-8333-333333333333",
+      "account": "demo_zhou",
+      "displayName": "周同学",
+      "role": "USER",
+      "status": "ACTIVE",
+      "avatarUrl": null,
+      "createdAt": "2026-12-01T02:10:00Z"
+    },
+    {
+      "id": "44444444-4444-4444-8444-444444444444",
+      "account": "demo_lin",
+      "displayName": "林同学",
+      "role": "USER",
+      "status": "ACTIVE",
+      "avatarUrl": null,
+      "createdAt": "2026-12-01T02:20:00Z"
+    },
+    {
+      "id": "55555555-5555-4555-8555-555555555555",
+      "account": "demo_wu",
+      "displayName": "吴同学",
+      "role": "USER",
+      "status": "ACTIVE",
+      "avatarUrl": null,
+      "createdAt": "2026-12-01T02:30:00Z"
+    }
+  ],
+  "categories": [
+    { "id": "aaaaaaaa-0001-4000-8000-000000000001", "code": "CARD", "name": "卡证", "icon": "badge", "sortOrder": 1, "enabled": true },
+    { "id": "aaaaaaaa-0002-4000-8000-000000000002", "code": "ELECTRONICS", "name": "数码产品", "icon": "smartphone", "sortOrder": 2, "enabled": true },
+    { "id": "aaaaaaaa-0003-4000-8000-000000000003", "code": "BOOK", "name": "书籍资料", "icon": "book-open", "sortOrder": 3, "enabled": true },
+    { "id": "aaaaaaaa-0004-4000-8000-000000000004", "code": "KEY", "name": "钥匙", "icon": "key", "sortOrder": 4, "enabled": true },
+    { "id": "aaaaaaaa-0005-4000-8000-000000000005", "code": "BAG", "name": "包袋", "icon": "briefcase", "sortOrder": 5, "enabled": true },
+    { "id": "aaaaaaaa-0006-4000-8000-000000000006", "code": "CLOTHING", "name": "衣物", "icon": "shirt", "sortOrder": 6, "enabled": true },
+    { "id": "aaaaaaaa-0007-4000-8000-000000000007", "code": "SPORTS", "name": "运动用品", "icon": "dumbbell", "sortOrder": 7, "enabled": true },
+    { "id": "aaaaaaaa-0008-4000-8000-000000000008", "code": "OTHER", "name": "其他", "icon": "package", "sortOrder": 8, "enabled": true }
+  ],
+  "items": [
+    {
+      "id": "10000000-0000-4000-8000-000000000001",
+      "ownerId": "22222222-2222-4222-8222-222222222222",
+      "itemType": "FOUND",
+      "categoryId": "aaaaaaaa-0008-4000-8000-000000000008",
+      "title": "图书馆一楼捡到黑色折叠伞",
+      "publicDescription": "黑色三折伞，伞柄为磨砂材质，12 月 15 日晚在图书馆一楼自助借还机附近捡到。请失主提供不公开特征核验。",
+      "privateHints": "伞套内侧有一小块浅色标签，标签内容由申请人说明。",
+      "occurredStartAt": "2026-12-15T11:30:00Z",
+      "occurredEndAt": "2026-12-15T12:10:00Z",
+      "locationText": "图书馆一楼自助借还机附近",
+      "locationCode": "LIBRARY_1F",
+      "contactPolicy": "PLATFORM_ONLY",
+      "status": "MATCHING",
+      "visibilityStatus": "PUBLIC",
+      "reviewNote": null,
+      "reviewedBy": "11111111-1111-4111-8111-111111111111",
+      "reviewedAt": "2026-12-15T13:00:00Z",
+      "closedReason": null,
+      "version": 2,
+      "createdAt": "2026-12-15T12:20:00Z",
+      "updatedAt": "2026-12-16T01:30:00Z"
+    },
+    {
+      "id": "10000000-0000-4000-8000-000000000002",
+      "ownerId": "33333333-3333-4333-8333-333333333333",
+      "itemType": "LOST",
+      "categoryId": "aaaaaaaa-0008-4000-8000-000000000008",
+      "title": "寻找一把黑色折叠雨伞",
+      "publicDescription": "12 月 15 日傍晚去过图书馆和二食堂，回宿舍后发现黑色三折伞不见了，伞比较轻，使用时间不长。",
+      "privateHints": "伞套标签和伞柄细节可用于核验。",
+      "occurredStartAt": "2026-12-15T09:30:00Z",
+      "occurredEndAt": "2026-12-15T12:30:00Z",
+      "locationText": "图书馆至二食堂沿线",
+      "locationCode": "LIBRARY_AREA",
+      "contactPolicy": "PLATFORM_ONLY",
+      "status": "OPEN",
+      "visibilityStatus": "PUBLIC",
+      "reviewNote": null,
+      "reviewedBy": "11111111-1111-4111-8111-111111111111",
+      "reviewedAt": "2026-12-15T14:00:00Z",
+      "closedReason": null,
+      "version": 1,
+      "createdAt": "2026-12-15T13:20:00Z",
+      "updatedAt": "2026-12-15T14:00:00Z"
+    },
+    {
+      "id": "10000000-0000-4000-8000-000000000003",
+      "ownerId": "44444444-4444-4444-8444-444444444444",
+      "itemType": "FOUND",
+      "categoryId": "aaaaaaaa-0001-4000-8000-000000000001",
+      "title": "三教 204 拾到校园卡",
+      "publicDescription": "12 月 16 日上午在第三教学楼 204 教室后排发现一张校园卡，为保护隐私不展示姓名和编号。",
+      "privateHints": "卡面院系缩写和编号末两位由申请人说明。",
+      "occurredStartAt": "2026-12-16T01:40:00Z",
+      "occurredEndAt": "2026-12-16T02:00:00Z",
+      "locationText": "第三教学楼 204 教室后排",
+      "locationCode": "TEACHING_3_204",
+      "contactPolicy": "PLATFORM_ONLY",
+      "status": "PENDING_REVIEW",
+      "visibilityStatus": "PUBLIC",
+      "reviewNote": null,
+      "reviewedBy": null,
+      "reviewedAt": null,
+      "closedReason": null,
+      "version": 0,
+      "createdAt": "2026-12-16T02:10:00Z",
+      "updatedAt": "2026-12-16T02:10:00Z"
+    },
+    {
+      "id": "10000000-0000-4000-8000-000000000004",
+      "ownerId": "55555555-5555-4555-8555-555555555555",
+      "itemType": "LOST",
+      "categoryId": "aaaaaaaa-0002-4000-8000-000000000002",
+      "title": "寻找白色无线耳机",
+      "publicDescription": "在操场附近遗失一个白色无线耳机充电盒，希望捡到的同学联系我。",
+      "privateHints": "型号及盒内状态可核验。",
+      "occurredStartAt": "2026-12-14T08:00:00Z",
+      "occurredEndAt": "2026-12-14T10:00:00Z",
+      "locationText": "操场东侧看台",
+      "locationCode": "PLAYGROUND_EAST",
+      "contactPolicy": "PLATFORM_ONLY",
+      "status": "REJECTED",
+      "visibilityStatus": "PUBLIC",
+      "reviewNote": "公开描述过于简略，请补充耳机盒外观特征，并避免填写联系方式。",
+      "reviewedBy": "11111111-1111-4111-8111-111111111111",
+      "reviewedAt": "2026-12-14T11:00:00Z",
+      "closedReason": null,
+      "version": 1,
+      "createdAt": "2026-12-14T10:20:00Z",
+      "updatedAt": "2026-12-14T11:00:00Z"
+    },
+    {
+      "id": "10000000-0000-4000-8000-000000000005",
+      "ownerId": "22222222-2222-4222-8222-222222222222",
+      "itemType": "FOUND",
+      "categoryId": "aaaaaaaa-0003-4000-8000-000000000003",
+      "title": "二食堂门口捡到一本高数笔记",
+      "publicDescription": "牛皮纸封面的高等数学手写笔记，内容较多，12 月 13 日中午在二食堂门口长椅发现。",
+      "privateHints": "扉页有两行手写字，申请人需说明大意。",
+      "occurredStartAt": "2026-12-13T04:00:00Z",
+      "occurredEndAt": "2026-12-13T04:30:00Z",
+      "locationText": "第二食堂正门长椅",
+      "locationCode": "CANTEEN_2_ENTRANCE",
+      "contactPolicy": "PLATFORM_ONLY",
+      "status": "OPEN",
+      "visibilityStatus": "HIDDEN",
+      "reviewNote": null,
+      "reviewedBy": "11111111-1111-4111-8111-111111111111",
+      "reviewedAt": "2026-12-13T06:00:00Z",
+      "closedReason": null,
+      "version": 2,
+      "createdAt": "2026-12-13T05:10:00Z",
+      "updatedAt": "2026-12-15T03:00:00Z"
+    },
+    {
+      "id": "10000000-0000-4000-8000-000000000006",
+      "ownerId": "44444444-4444-4444-8444-444444444444",
+      "itemType": "FOUND",
+      "categoryId": "aaaaaaaa-0008-4000-8000-000000000008",
+      "title": "篮球馆捡到蓝色保温杯",
+      "publicDescription": "蓝色金属保温杯，杯身有少量使用痕迹，已于线下核验并归还。",
+      "privateHints": "杯底贴纸图案用于核验。",
+      "occurredStartAt": "2026-12-10T09:00:00Z",
+      "occurredEndAt": "2026-12-10T10:00:00Z",
+      "locationText": "篮球馆西侧看台",
+      "locationCode": "GYM_WEST",
+      "contactPolicy": "PLATFORM_ONLY",
+      "status": "RETURNED",
+      "visibilityStatus": "PUBLIC",
+      "reviewNote": null,
+      "reviewedBy": "11111111-1111-4111-8111-111111111111",
+      "reviewedAt": "2026-12-10T11:00:00Z",
+      "closedReason": null,
+      "version": 3,
+      "createdAt": "2026-12-10T10:20:00Z",
+      "updatedAt": "2026-12-11T03:00:00Z"
+    },
+    {
+      "id": "10000000-0000-4000-8000-000000000007",
+      "ownerId": "55555555-5555-4555-8555-555555555555",
+      "itemType": "LOST",
+      "categoryId": "aaaaaaaa-0004-4000-8000-000000000004",
+      "title": "寻找银色宿舍钥匙串",
+      "publicDescription": "12 月 15 日中午从四教到一食堂途中丢失一串钥匙，银色钥匙圈。",
+      "privateHints": "钥匙数量和挂件形状可核验。",
+      "occurredStartAt": "2026-12-15T03:20:00Z",
+      "occurredEndAt": "2026-12-15T04:20:00Z",
+      "locationText": "第四教学楼至第一食堂沿线",
+      "locationCode": "TEACHING_4_CANTEEN_1",
+      "contactPolicy": "PLATFORM_ONLY",
+      "status": "OPEN",
+      "visibilityStatus": "PUBLIC",
+      "reviewNote": null,
+      "reviewedBy": "11111111-1111-4111-8111-111111111111",
+      "reviewedAt": "2026-12-15T06:00:00Z",
+      "closedReason": null,
+      "version": 1,
+      "createdAt": "2026-12-15T05:00:00Z",
+      "updatedAt": "2026-12-15T06:00:00Z"
+    },
+    {
+      "id": "10000000-0000-4000-8000-000000000008",
+      "ownerId": "33333333-3333-4333-8333-333333333333",
+      "itemType": "FOUND",
+      "categoryId": "aaaaaaaa-0004-4000-8000-000000000004",
+      "title": "一食堂北门捡到钥匙串",
+      "publicDescription": "银色钥匙圈，上面有数把钥匙和一个小挂件，15 日中午在一食堂北门台阶旁捡到。",
+      "privateHints": "钥匙准确数量及挂件造型由申请人说明。",
+      "occurredStartAt": "2026-12-15T04:00:00Z",
+      "occurredEndAt": "2026-12-15T04:30:00Z",
+      "locationText": "第一食堂北门台阶",
+      "locationCode": "CANTEEN_1_NORTH",
+      "contactPolicy": "PLATFORM_ONLY",
+      "status": "OPEN",
+      "visibilityStatus": "PUBLIC",
+      "reviewNote": null,
+      "reviewedBy": "11111111-1111-4111-8111-111111111111",
+      "reviewedAt": "2026-12-15T06:10:00Z",
+      "closedReason": null,
+      "version": 1,
+      "createdAt": "2026-12-15T05:20:00Z",
+      "updatedAt": "2026-12-15T06:10:00Z"
+    }
+  ],
+  "itemImages": [
+    {
+      "id": "20000000-0000-4000-8000-000000000001",
+      "itemId": "10000000-0000-4000-8000-000000000001",
+      "url": "/mock-assets/umbrella-black.webp",
+      "thumbnailUrl": "/mock-assets/umbrella-black-thumb.webp",
+      "contentType": "image/webp",
+      "sizeBytes": 182400,
+      "sortOrder": 0
+    },
+    {
+      "id": "20000000-0000-4000-8000-000000000002",
+      "itemId": "10000000-0000-4000-8000-000000000008",
+      "url": "/mock-assets/keys-silver.webp",
+      "thumbnailUrl": "/mock-assets/keys-silver-thumb.webp",
+      "contentType": "image/webp",
+      "sizeBytes": 160200,
+      "sortOrder": 0
+    }
+  ],
+  "claims": [
+    {
+      "id": "30000000-0000-4000-8000-000000000001",
+      "itemId": "10000000-0000-4000-8000-000000000001",
+      "applicantId": "33333333-3333-4333-8333-333333333333",
+      "proofNote": "我在 12 月 15 日晚自习时把伞放在图书馆一楼入口附近。伞套内侧的浅色标签上有两个英文字母，我可以线下进一步说明。",
+      "supplementNote": null,
+      "status": "PENDING",
+      "handlerId": null,
+      "decisionNote": null,
+      "handledAt": null,
+      "version": 0,
+      "createdAt": "2026-12-16T01:30:00Z",
+      "updatedAt": "2026-12-16T01:30:00Z"
+    },
+    {
+      "id": "30000000-0000-4000-8000-000000000002",
+      "itemId": "10000000-0000-4000-8000-000000000001",
+      "applicantId": "55555555-5555-4555-8555-555555555555",
+      "proofNote": "我也在图书馆丢过黑色雨伞，但不确定具体时间，伞柄是普通塑料材质。",
+      "supplementNote": null,
+      "status": "NEED_MORE_INFO",
+      "handlerId": "22222222-2222-4222-8222-222222222222",
+      "decisionNote": "请补充大致遗失日期以及伞套标签的特征。",
+      "handledAt": "2026-12-16T01:10:00Z",
+      "version": 1,
+      "createdAt": "2026-12-15T15:20:00Z",
+      "updatedAt": "2026-12-16T01:10:00Z"
+    },
+    {
+      "id": "30000000-0000-4000-8000-000000000003",
+      "itemId": "10000000-0000-4000-8000-000000000006",
+      "applicantId": "22222222-2222-4222-8222-222222222222",
+      "proofNote": "保温杯是深蓝色，杯底贴有一枚圆形星球图案贴纸，杯盖内侧有轻微划痕。",
+      "supplementNote": null,
+      "status": "APPROVED",
+      "handlerId": "44444444-4444-4444-8444-444444444444",
+      "decisionNote": "特征核验一致，已线下归还。",
+      "handledAt": "2026-12-11T03:00:00Z",
+      "version": 1,
+      "createdAt": "2026-12-10T15:00:00Z",
+      "updatedAt": "2026-12-11T03:00:00Z"
+    },
+    {
+      "id": "30000000-0000-4000-8000-000000000004",
+      "itemId": "10000000-0000-4000-8000-000000000008",
+      "applicantId": "55555555-5555-4555-8555-555555555555",
+      "proofNote": "钥匙串里有宿舍门钥匙和柜门钥匙，挂件是一个软质动物造型，可当面说出具体数量和颜色。",
+      "supplementNote": null,
+      "status": "PENDING",
+      "handlerId": null,
+      "decisionNote": null,
+      "handledAt": null,
+      "version": 0,
+      "createdAt": "2026-12-16T00:20:00Z",
+      "updatedAt": "2026-12-16T00:20:00Z"
+    }
+  ],
+  "reports": [
+    {
+      "id": "40000000-0000-4000-8000-000000000001",
+      "reporterId": "55555555-5555-4555-8555-555555555555",
+      "itemId": "10000000-0000-4000-8000-000000000005",
+      "reasonCode": "DUPLICATE",
+      "description": "该笔记记录与昨天发布的一条内容高度相似，建议管理员检查是否重复发布。",
+      "status": "RESOLVED",
+      "handlerId": "11111111-1111-4111-8111-111111111111",
+      "resolutionAction": "HIDE",
+      "resolutionNote": "已暂时隐藏，等待发布者确认是否为重复记录。",
+      "createdAt": "2026-12-15T02:20:00Z",
+      "resolvedAt": "2026-12-15T03:00:00Z"
+    },
+    {
+      "id": "40000000-0000-4000-8000-000000000002",
+      "reporterId": "33333333-3333-4333-8333-333333333333",
+      "itemId": "10000000-0000-4000-8000-000000000008",
+      "reasonCode": "OTHER",
+      "description": "地点描述可能不够准确，希望管理员提醒发布者确认是在北门还是东门。",
+      "status": "PENDING",
+      "handlerId": null,
+      "resolutionAction": null,
+      "resolutionNote": null,
+      "createdAt": "2026-12-16T02:00:00Z",
+      "resolvedAt": null
+    }
+  ],
+  "notifications": [
+    {
+      "id": "50000000-0000-4000-8000-000000000001",
+      "recipientId": "22222222-2222-4222-8222-222222222222",
+      "type": "CLAIM_SUBMITTED",
+      "title": "收到新的认领申请",
+      "content": "你发布的“图书馆一楼捡到黑色折叠伞”收到一条新申请。",
+      "targetType": "CLAIM",
+      "targetId": "30000000-0000-4000-8000-000000000001",
+      "isRead": false,
+      "createdAt": "2026-12-16T01:30:00Z"
+    },
+    {
+      "id": "50000000-0000-4000-8000-000000000002",
+      "recipientId": "55555555-5555-4555-8555-555555555555",
+      "type": "CLAIM_UPDATED",
+      "title": "请补充认领信息",
+      "content": "物品发布者请求你补充雨伞的遗失日期和标签特征。",
+      "targetType": "CLAIM",
+      "targetId": "30000000-0000-4000-8000-000000000002",
+      "isRead": false,
+      "createdAt": "2026-12-16T01:10:00Z"
+    },
+    {
+      "id": "50000000-0000-4000-8000-000000000003",
+      "recipientId": "44444444-4444-4444-8444-444444444444",
+      "type": "ITEM_REVIEWED",
+      "title": "记录等待审核",
+      "content": "你的校园卡拾获记录已提交，管理员审核后将公开展示。",
+      "targetType": "ITEM",
+      "targetId": "10000000-0000-4000-8000-000000000003",
+      "isRead": true,
+      "createdAt": "2026-12-16T02:10:00Z"
+    },
+    {
+      "id": "50000000-0000-4000-8000-000000000004",
+      "recipientId": "55555555-5555-4555-8555-555555555555",
+      "type": "ITEM_REVIEWED",
+      "title": "记录需要修改",
+      "content": "你的无线耳机记录未通过审核，请补充外观特征后重新提交。",
+      "targetType": "ITEM",
+      "targetId": "10000000-0000-4000-8000-000000000004",
+      "isRead": true,
+      "createdAt": "2026-12-14T11:00:00Z"
+    },
+    {
+      "id": "50000000-0000-4000-8000-000000000005",
+      "recipientId": "22222222-2222-4222-8222-222222222222",
+      "type": "CLAIM_UPDATED",
+      "title": "认领申请已通过",
+      "content": "你对蓝色保温杯的认领申请已通过并完成归还。",
+      "targetType": "CLAIM",
+      "targetId": "30000000-0000-4000-8000-000000000003",
+      "isRead": true,
+      "createdAt": "2026-12-11T03:00:00Z"
+    }
+  ],
+  "similarityResults": [
+    {
+      "id": "10000000-0000-4000-8000-000000000002",
+      "sourceItemId": "10000000-0000-4000-8000-000000000002",
+      "mode": "LOCAL_BASELINE",
+      "degraded": false,
+      "degradedReason": null,
+      "disclaimer": "推荐仅供线索参考，请人工核验物品归属。",
+      "candidates": [
+        {
+          "itemId": "10000000-0000-4000-8000-000000000001",
+          "score": 0.89,
+          "level": "HIGH",
+          "factors": [
+            { "type": "CATEGORY", "description": "类别相同，均为其他/雨具", "contribution": 0.3 },
+            { "type": "KEYWORD", "description": "共同出现“黑色、折叠伞、伞柄”等描述", "contribution": 0.27 },
+            { "type": "LOCATION", "description": "地点均涉及图书馆片区", "contribution": 0.16 },
+            { "type": "TIME", "description": "遗失与拾获时间区间接近", "contribution": 0.16 }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "10000000-0000-4000-8000-000000000007",
+      "sourceItemId": "10000000-0000-4000-8000-000000000007",
+      "mode": "LOCAL_BASELINE",
+      "degraded": true,
+      "degradedReason": "外部 AI 服务未配置，已使用本地规则匹配。",
+      "disclaimer": "推荐仅供线索参考，请人工核验物品归属。",
+      "candidates": [
+        {
+          "itemId": "10000000-0000-4000-8000-000000000008",
+          "score": 0.84,
+          "level": "HIGH",
+          "factors": [
+            { "type": "CATEGORY", "description": "类别相同，均为钥匙", "contribution": 0.3 },
+            { "type": "KEYWORD", "description": "共同出现“银色、钥匙串、挂件”等描述", "contribution": 0.24 },
+            { "type": "LOCATION", "description": "第一食堂位于遗失路线附近", "contribution": 0.14 },
+            { "type": "TIME", "description": "遗失与拾获发生在同一小时内", "contribution": 0.16 }
+          ]
+        }
+      ]
+    }
+  ],
+  "auditLogs": [
+    {
+      "id": "60000000-0000-4000-8000-000000000001",
+      "actorId": "11111111-1111-4111-8111-111111111111",
+      "action": "ITEM_VISIBILITY_HIDE",
+      "targetType": "ITEM",
+      "targetId": "10000000-0000-4000-8000-000000000005",
+      "summary": "管理员因重复举报暂时隐藏记录",
+      "metadata": { "from": "PUBLIC", "to": "HIDDEN", "reportId": "40000000-0000-4000-8000-000000000001" },
+      "createdAt": "2026-12-15T03:00:00Z"
+    },
+    {
+      "id": "60000000-0000-4000-8000-000000000002",
+      "actorId": "44444444-4444-4444-8444-444444444444",
+      "action": "CLAIM_APPROVE",
+      "targetType": "CLAIM",
+      "targetId": "30000000-0000-4000-8000-000000000003",
+      "summary": "发布者通过认领申请并完成归还",
+      "metadata": { "from": "PENDING", "to": "APPROVED", "itemStatus": "RETURNED" },
+      "createdAt": "2026-12-11T03:00:00Z"
+    }
+  ]
+}
