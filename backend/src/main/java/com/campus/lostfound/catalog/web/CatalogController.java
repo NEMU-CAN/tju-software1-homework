@@ -35,10 +35,15 @@ public class CatalogController {
             @RequestParam(required = false) String categoryId,
             @RequestParam(required = false) String keyword,
             @RequestParam(required = false) String locationCode,
+            @RequestParam(required = false) String occurredFrom,
+            @RequestParam(required = false) String occurredTo,
+            @RequestParam(defaultValue = "createdAt,desc") String sort,
             @RequestParam(defaultValue = "1") int page,
             @RequestParam(defaultValue = "20") int size
     ) {
-        return ApiResponse.ok(service.publicItems(itemType, categoryId, keyword, locationCode, page, size));
+        return ApiResponse.ok(service.publicItems(
+                itemType, categoryId, keyword, locationCode, occurredFrom, occurredTo, sort, page, size
+        ));
     }
 
     @GetMapping("/items/{itemId}")

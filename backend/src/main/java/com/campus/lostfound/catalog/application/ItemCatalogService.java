@@ -6,9 +6,12 @@ import com.campus.lostfound.catalog.domain.ItemImageSeed;
 import com.campus.lostfound.catalog.domain.ItemSeed;
 import com.campus.lostfound.catalog.domain.UserSeed;
 import com.campus.lostfound.common.api.PageResult;
+import com.campus.lostfound.common.exception.BusinessRuleException;
 import com.campus.lostfound.common.exception.ResourceNotFoundException;
 import org.springframework.stereotype.Service;
 
+import java.time.Instant;
+import java.time.format.DateTimeParseException;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
@@ -41,14 +44,40 @@ public class ItemCatalogService {
             int page,
             int size
     ) {
+        return publicItems(itemType, categoryId, keyword, locationCode, null, null, "createdAt,desc", page, size);
+    }
+
+    public PageResult<ItemSummaryView> publicItems(
+            String itemType,
+            String categoryId,
+            String keyword,
+            String locationCode,
+            String occurredFrom,
+            String occurredTo,
+            String sort,
+            int page,
+            int size
+    ) {
+        if (page < 1 || size < 1 || size > 100) {
+            throw BusinessRuleException.unprocessable("VALIDATION_ERROR", "分页参数需满足 page>=1 且 1<=size<=100");
+        }
+        Instant fromInstant = parseOptionalInstant(occurredFrom, "occurredFrom");
+        Instant toInstant = parseOptionalInstant(occurredTo, "occurredTo");
+        if (fromInstant != null && toInstant != null && fromInstant.isAfter(toInstant)) {
+            throw BusinessRuleException.unprocessable("VALIDATION_ERROR", "occurredFrom 不能晚于 occurredTo");
+        }
+
         String normalizedKeyword = normalize(keyword);
+        Comparator<ItemSeed> comparator = resolveComparator(sort, normalizedKeyword);
+
         List<ItemSummaryView> result = dataSource.items().stream()
                 .filter(this::isPublicActive)
                 .filter(item -> blank(itemType) || item.itemType().equalsIgnoreCase(itemType))
                 .filter(item -> blank(categoryId) || item.categoryId().equals(categoryId))
                 .filter(item -> blank(locationCode) || locationMatches(item.locationCode(), locationCode))
+                .filter(item -> timeIntersects(item, fromInstant, toInstant))
                 .filter(item -> normalizedKeyword.isEmpty() || searchableText(item).contains(normalizedKeyword))
-                .sorted(Comparator.comparing(ItemSeed::createdAt).reversed())
+                .sorted(comparator)
                 .map(this::summary)
                 .toList();
         return PageResult.of(result, page, size);
@@ -75,12 +104,75 @@ public class ItemCatalogService {
         );
     }
 
+    private Comparator<ItemSeed> resolveComparator(String sort, String normalizedKeyword) {
+        if ("occurredStartAt,desc".equalsIgnoreCase(sort)) {
+            return Comparator.comparing(ItemSeed::occurredStartAt).reversed();
+        }
+        if ("relevance,desc".equalsIgnoreCase(sort) && !normalizedKeyword.isEmpty()) {
+            return Comparator.comparingInt((ItemSeed item) -> relevanceScore(item, normalizedKeyword))
+                    .reversed()
+                    .thenComparing(Comparator.comparing(ItemSeed::createdAt).reversed());
+        }
+        return Comparator.comparing(ItemSeed::createdAt).reversed();
+    }
+
+    private int relevanceScore(ItemSeed item, String normalizedKeyword) {
+        int score = 0;
+        if (normalize(item.title()).contains(normalizedKeyword)) {
+            score += 3;
+        }
+        if (normalize(item.locationText()).contains(normalizedKeyword)) {
+            score += 2;
+        }
+        if (normalize(item.publicDescription()).contains(normalizedKeyword)) {
+            score += 1;
+        }
+        return score;
+    }
+
+    private boolean timeIntersects(ItemSeed item, Instant fromInstant, Instant toInstant) {
+        if (fromInstant == null && toInstant == null) {
+            return true;
+        }
+        Instant start = parseItemInstant(item.occurredStartAt());
+        Instant end = parseItemInstant(item.occurredEndAt());
+        if (start == null || end == null) {
+            return true;
+        }
+        if (fromInstant != null && end.isBefore(fromInstant)) {
+            return false;
+        }
+        return toInstant == null || !start.isAfter(toInstant);
+    }
+
+    private Instant parseOptionalInstant(String raw, String fieldName) {
+        if (blank(raw)) {
+            return null;
+        }
+        try {
+            return Instant.parse(raw.trim());
+        } catch (DateTimeParseException exception) {
+            throw BusinessRuleException.unprocessable("VALIDATION_ERROR", fieldName + " 需为 ISO 8601 UTC 时间格式");
+        }
+    }
+
+    private Instant parseItemInstant(String raw) {
+        if (blank(raw)) {
+            return null;
+        }
+        try {
+            return Instant.parse(raw);
+        } catch (DateTimeParseException exception) {
+            return null;
+        }
+    }
+
     private ItemSummaryView summary(ItemSeed item) {
         Map<String, CategoryView> categories = dataSource.categories().stream()
                 .collect(Collectors.toMap(CategoryView::id, Function.identity()));
         CategoryView category = categories.get(item.categoryId());
         UserSeed owner = dataSource.userById(item.ownerId())
-                .orElseThrow(() -> new IllegalStateException("Mock 数据中的发布者不存在：" + item.ownerId()));
+                .orElseThrow(() -> new IllegalStateException("数据源中的发布者不存在：" + item.ownerId()));
         String cover = dataSource.images().stream()
                 .filter(image -> image.itemId().equals(item.id()))
                 .min(Comparator.comparingInt(ItemImageSeed::sortOrder))
