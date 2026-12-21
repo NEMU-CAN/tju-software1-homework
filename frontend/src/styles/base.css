@@ -220,5 +220,5 @@ main { flex: 1; }
   .mobile-nav { position: fixed; z-index: 30; right: 0; bottom: 0; left: 0; display: grid; grid-template-columns: repeat(5, 1fr); height: 66px; background: var(--paper); border-top: 1px solid var(--line); }
   .mobile-nav a { display: grid; place-items: center; color: var(--muted); font-size: 11px; }
   .mobile-nav a.router-link-active { color: var(--green); font-weight: 700; }
-  .mobile-nav .mobile-publish { width: 46px; height: 46px; align-self: center; justify-self: center; color: var(--white); background: var(--green); border-radius: 50%; font-size: 24px; }
+  .mobile-nav a.mobile-publish { width: 46px; height: 46px; align-self: center; justify-self: center; color: var(--white); background: var(--green); border-radius: 50%; font-size: 24px; }
 }

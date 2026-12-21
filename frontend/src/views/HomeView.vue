@@ -38,7 +38,7 @@ function search() {
         </form>
         <div class="hero-actions">
           <RouterLink class="button button-primary" to="/publish">我丢了东西</RouterLink>
-          <RouterLink class="button button-ghost" to="/publish">我捡到东西</RouterLink>
+          <RouterLink class="button button-ghost" to="/publish?type=FOUND">我捡到东西</RouterLink>
         </div>
       </div>
       <aside class="hero-note">
