@@ -24,9 +24,9 @@ async function submit() {
   <section class="login-page">
     <div class="login-card">
       <div class="login-intro">
-        <p class="eyebrow">Demo access</p>
-        <h1>进入演示环境</h1>
-        <p>当前使用虚构账号和 Mock 令牌，仅用于团队前期联调。</p>
+        <p class="eyebrow">Account Sign-In</p>
+        <h1>登录寻物记</h1>
+        <p>课程演示环境使用预置虚构账号，登录成功后签发受保护的访问令牌。</p>
       </div>
       <form @submit.prevent="submit">
         <label>演示账号<input v-model="form.account" autocomplete="username" /></label>
