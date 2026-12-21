@@ -1,5 +1,7 @@
 package com.campus.lostfound.auth.web;
 
+import com.campus.lostfound.auth.security.AuthGuard;
+import com.campus.lostfound.auth.security.TokenService;
 import com.campus.lostfound.catalog.domain.CatalogDataSource;
 import com.campus.lostfound.catalog.domain.UserSeed;
 import com.campus.lostfound.common.api.ApiResponse;
@@ -19,64 +21,56 @@ import java.util.Map;
 
 import static org.springframework.http.HttpStatus.NO_CONTENT;
 
-/**
- * 仅供前期联调的演示认证。安全成员接入 Spring Security/JWT 后应替换本控制器的 token 解析，
- * 但保持 OpenAPI 的请求与响应结构稳定。
- */
 @RestController
 @RequestMapping("/api/v1/auth")
 public class AuthController {
 
-    private static final String DEMO_PASSWORD = "Demo123!";
     private final CatalogDataSource dataSource;
+    private final TokenService tokenService;
+    private final AuthGuard authGuard;
 
-    public AuthController(CatalogDataSource dataSource) {
+    public AuthController(CatalogDataSource dataSource, TokenService tokenService, AuthGuard authGuard) {
         this.dataSource = dataSource;
+        this.tokenService = tokenService;
+        this.authGuard = authGuard;
     }
 
     @PostMapping("/login")
     ApiResponse<LoginResult> login(@Valid @RequestBody LoginRequest request) {
         UserSeed user = dataSource.userByAccount(request.account())
-                .filter(candidate -> DEMO_PASSWORD.equals(request.password()))
+                .filter(candidate -> tokenService.verifyPassword(request.password()))
                 .orElseThrow(() -> new UnauthorizedException("账号或密码错误"));
         if (!"ACTIVE".equals(user.status())) {
             throw new UnauthorizedException("账号已停用");
         }
+        String accessToken = tokenService.issueToken(user.account());
         return ApiResponse.ok(new LoginResult(
-                "mock." + user.account() + ".token",
+                accessToken,
                 "Bearer",
-                7200,
+                tokenService.expiresInSeconds(),
                 profile(user)
         ));
     }
 
     @GetMapping("/me")
     ApiResponse<UserProfile> me(@RequestHeader(value = "Authorization", required = false) String authorization) {
-        String account = accountFromToken(authorization);
-        UserSeed user = dataSource.userByAccount(account)
-                .orElseThrow(() -> new UnauthorizedException("登录状态无效"));
+        UserSeed user = authGuard.requireUser(authorization);
         return ApiResponse.ok(profile(user));
     }
 
     @PostMapping("/logout")
     @ResponseStatus(NO_CONTENT)
-    void logout() {
-        // Mock token 无服务端状态。正式 JWT/Session 实现可在此撤销刷新令牌或会话。
+    void logout(@RequestHeader(value = "Authorization", required = false) String authorization) {
+        authGuard.requireUser(authorization);
+        tokenService.revokeHeaderToken(authorization);
     }
 
     @GetMapping("/demo-accounts")
     ApiResponse<Map<String, Object>> demoAccounts() {
         return ApiResponse.ok(Map.of(
-                "password", DEMO_PASSWORD,
-                "notice", "仅供本地课程演示，正式环境必须禁用此接口"
+                "accounts", java.util.List.of("demo_chen", "demo_zhou", "demo_lin", "demo_wu", "admin_demo"),
+                "notice", "仅供本地课程演示环境登录提示"
         ));
-    }
-
-    private String accountFromToken(String authorization) {
-        if (authorization == null || !authorization.startsWith("Bearer mock.") || !authorization.endsWith(".token")) {
-            throw new UnauthorizedException("请先登录");
-        }
-        return authorization.substring("Bearer mock.".length(), authorization.length() - ".token".length());
     }
 
     private UserProfile profile(UserSeed user) {

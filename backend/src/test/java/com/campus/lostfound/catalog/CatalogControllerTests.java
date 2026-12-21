@@ -32,4 +32,13 @@ class CatalogControllerTests {
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.error.code").value("RESOURCE_NOT_FOUND"));
     }
+
+    @Test
+    void invalidTimeRangeReturns422() throws Exception {
+        mockMvc.perform(get("/api/v1/items")
+                        .param("occurredFrom", "2026-12-16T10:00:00Z")
+                        .param("occurredTo", "2026-12-15T10:00:00Z"))
+                .andExpect(status().isUnprocessableEntity())
+                .andExpect(jsonPath("$.error.code").value("VALIDATION_ERROR"));
+    }
 }
