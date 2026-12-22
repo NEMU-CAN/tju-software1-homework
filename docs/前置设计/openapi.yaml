@@ -673,6 +673,33 @@ paths:
         '403': { $ref: '#/components/responses/Forbidden' }
         '404': { $ref: '#/components/responses/NotFound' }
 
+  /admin/audit-logs:
+    get:
+      tags: [Admin]
+      summary: 分页查询脱敏操作审计日志
+      operationId: listAuditLogs
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/Size'
+      responses:
+        '200':
+          description: 审计日志列表；metadata 不包含密码、令牌或私密证明原文
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessEnvelope'
+                  - type: object
+                    properties:
+                      data:
+                        type: object
+                        properties:
+                          content:
+                            type: array
+                            items: { $ref: '#/components/schemas/AuditLog' }
+                          page: { $ref: '#/components/schemas/PageMeta' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
 components:
   securitySchemes:
     bearerAuth:
@@ -991,6 +1018,20 @@ components:
         targetType: { type: string, enum: [ITEM, CLAIM, REPORT] }
         targetId: { type: string, format: uuid }
         isRead: { type: boolean }
+        createdAt: { type: string, format: date-time }
+    AuditLog:
+      type: object
+      required: [id, actor, action, targetType, targetId, summary, metadata, createdAt]
+      properties:
+        id: { type: string, format: uuid }
+        actor: { $ref: '#/components/schemas/UserSummary' }
+        action: { type: string }
+        targetType: { type: string }
+        targetId: { type: string, format: uuid }
+        summary: { type: string }
+        metadata:
+          type: object
+          additionalProperties: true
         createdAt: { type: string, format: date-time }
 
 security:

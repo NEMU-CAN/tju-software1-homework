@@ -3,11 +3,17 @@ import { computed, onMounted, ref } from 'vue'
 import { RouterLink } from 'vue-router'
 import { catalogApi } from '@/api/catalog'
 import LoadingState from '@/components/LoadingState.vue'
+import SimilarItemsPanel from '@/components/SimilarItemsPanel.vue'
+import ReportModal from '@/components/ReportModal.vue'
+import { useAuthStore } from '@/stores/auth'
 import type { ItemDetail } from '@/types/api'
 
 const props = defineProps<{ id: string }>()
 const item = ref<ItemDetail | null>(null)
 const error = ref('')
+const reportOpen = ref(false)
+const reportNotice = ref('')
+const auth = useAuthStore()
 
 const occurredTime = computed(() => item.value
   ? new Intl.DateTimeFormat('zh-CN', { dateStyle: 'long', timeStyle: 'short' }).format(new Date(item.value.occurredStartAt))
@@ -48,6 +54,7 @@ onMounted(async () => {
             <strong>隐私提醒</strong>
             <p>公开详情不会展示物品私密特征。提交认领时，请说明只有失主可能知道的信息，避免填写证件号、电话或住址。</p>
           </div>
+          <SimilarItemsPanel :item-id="item.id" />
         </div>
         <aside class="detail-action-card">
           <span class="status-dot"></span>
@@ -56,8 +63,11 @@ onMounted(async () => {
           <RouterLink v-if="item.claimable" class="button button-primary full-width" to="/me/claims">提交认领申请</RouterLink>
           <RouterLink v-else class="button button-ghost full-width" to="/items">继续查找</RouterLink>
           <small>推荐与申请都不能自动证明物品归属。</small>
+          <button v-if="auth.isLoggedIn" class="report-link" type="button" @click="reportOpen = true">举报这条记录</button>
+          <p v-if="reportNotice" class="success-note">{{ reportNotice }}</p>
         </aside>
       </article>
     </div>
+    <ReportModal v-if="item && reportOpen" :item-id="item.id" @close="reportOpen = false" @submitted="reportNotice = '举报已提交，管理员会尽快核查。'" />
   </section>
 </template>

@@ -69,6 +69,58 @@ export interface ItemDetail extends ItemSummary {
   claimDisabledReason: string | null
 }
 
+export interface OwnedItemDetail extends ItemDetail {
+  privateHints: string | null
+  reviewNote: string | null
+  closedReason: string | null
+  activeClaimCount: number
+}
+
+export interface SimilarityFactor {
+  type: 'CATEGORY' | 'KEYWORD' | 'LOCATION' | 'TIME'
+  description: string
+  contribution: number
+}
+
+export interface SimilarityResult {
+  sourceItemId: string
+  mode: 'LOCAL_BASELINE' | 'EXTERNAL_AI'
+  degraded: boolean
+  degradedReason: string | null
+  disclaimer: string
+  candidates: Array<{
+    item: ItemSummary
+    score: number
+    level: 'HIGH' | 'MEDIUM' | 'LOW'
+    factors: SimilarityFactor[]
+  }>
+}
+
+export interface ReportDetail {
+  id: string
+  itemId: string
+  reporter: UserSummary
+  reasonCode: string
+  description: string
+  status: 'PENDING' | 'RESOLVED' | 'IGNORED'
+  handler: UserSummary | null
+  resolutionAction: string | null
+  resolutionNote: string | null
+  createdAt: string
+  resolvedAt: string | null
+}
+
+export interface AuditLog {
+  id: string
+  actor: UserSummary
+  action: string
+  targetType: string
+  targetId: string
+  summary: string
+  metadata: Record<string, unknown>
+  createdAt: string
+}
+
 export interface UserProfile extends UserSummary {
   account: string
   role: 'USER' | 'ADMIN'

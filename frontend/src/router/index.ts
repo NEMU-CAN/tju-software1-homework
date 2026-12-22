@@ -3,6 +3,7 @@ import HomeView from '@/views/HomeView.vue'
 import ItemsView from '@/views/ItemsView.vue'
 import ItemDetailView from '@/views/ItemDetailView.vue'
 import LoginView from '@/views/LoginView.vue'
+import AdminView from '@/views/AdminView.vue'
 import ModulePlaceholderView from '@/views/ModulePlaceholderView.vue'
 import { useAuthStore } from '@/stores/auth'
 
@@ -38,9 +39,8 @@ const router = createRouter({
     {
       path: '/admin',
       name: 'admin',
-      component: ModulePlaceholderView,
+      component: AdminView,
       meta: { requiresAuth: true, requiresAdmin: true },
-      props: { moduleName: '管理工作台', owner: '成员 4 · 管理与相似推荐', milestone: 'P0/P1 · 审核与治理' },
     },
     { path: '/:pathMatch(.*)*', redirect: '/' },
   ],
