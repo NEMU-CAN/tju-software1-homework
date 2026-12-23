@@ -18,16 +18,14 @@ const router = createRouter({
     {
       path: '/publish',
       name: 'publish',
-      component: ModulePlaceholderView,
+      component: () => import('@/views/PublishView.vue'),
       meta: { requiresAuth: true },
-      props: { moduleName: '发布失物信息', owner: '成员 2 · 发布与个人记录', milestone: 'P0 · 核心闭环' },
     },
     {
       path: '/me/items',
       name: 'my-items',
-      component: ModulePlaceholderView,
+      component: () => import('@/views/MyItemsView.vue'),
       meta: { requiresAuth: true },
-      props: { moduleName: '我的记录', owner: '成员 2 · 发布与个人记录', milestone: 'P0 · 核心闭环' },
     },
     {
       path: '/me/claims',
