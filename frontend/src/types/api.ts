@@ -134,3 +134,41 @@ export interface LoginResult {
   expiresIn: number
   user: UserProfile
 }
+
+export type ClaimStatus = 'PENDING' | 'NEED_MORE_INFO' | 'APPROVED' | 'REJECTED' | 'WITHDRAWN'
+
+export type ClaimAction = 'REQUEST_MORE_INFO' | 'APPROVE' | 'REJECT'
+
+export interface ClaimDetail {
+  id: string
+  item: ItemSummary
+  applicant: UserSummary
+  proofNote: string
+  supplementNote?: string | null
+  status: ClaimStatus
+  handler?: UserSummary | null
+  decisionNote?: string | null
+  handledAt?: string | null
+  version: number
+  createdAt: string
+  updatedAt: string
+}
+
+export type NotificationTargetType = 'ITEM' | 'CLAIM' | 'REPORT'
+
+export interface NotificationItem {
+  id: string
+  type: string
+  title: string
+  content: string
+  targetType: NotificationTargetType
+  targetId: string
+  isRead: boolean
+  createdAt: string
+}
+
+export interface NotificationPage {
+  content: NotificationItem[]
+  unreadCount: number
+  page: PageMeta
+}

@@ -104,6 +104,11 @@ public class ItemCatalogService {
         );
     }
 
+    /** 供其他模块（认领、通知、举报等）复用的记录摘要映射。 */
+    public ItemSummaryView summaryFor(ItemSeed item) {
+        return summary(item);
+    }
+
     private Comparator<ItemSeed> resolveComparator(String sort, String normalizedKeyword) {
         if ("occurredStartAt,desc".equalsIgnoreCase(sort)) {
             return Comparator.comparing(ItemSeed::occurredStartAt).reversed();

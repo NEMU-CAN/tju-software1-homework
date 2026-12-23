@@ -328,7 +328,7 @@ paths:
   /me/claims:
     get:
       tags: [Claims]
-      summary: 查看我提交的申请
+      summary: 查看我的认领申请（默认我提交的申请；scope=received 时为我发布记录收到的申请）
       operationId: listMyClaims
       parameters:
         - $ref: '#/components/parameters/Page'
@@ -336,6 +336,10 @@ paths:
         - name: status
           in: query
           schema: { $ref: '#/components/schemas/ClaimStatus' }
+        - name: scope
+          in: query
+          description: submitted 返回本人提交的申请；received 返回本人发布记录收到的申请
+          schema: { type: string, enum: [submitted, received], default: submitted }
       responses:
         '200':
           description: 我的申请

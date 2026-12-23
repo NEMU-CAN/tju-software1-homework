@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { onMounted } from 'vue'
 import { RouterLink, RouterView, useRouter } from 'vue-router'
+import NotificationBell from '@/components/NotificationBell.vue'
 import { useAuthStore } from '@/stores/auth'
 
 const auth = useAuthStore()
@@ -30,10 +31,12 @@ async function signOut() {
           <RouterLink to="/items">失物广场</RouterLink>
           <RouterLink to="/publish">发布信息</RouterLink>
           <RouterLink to="/me/items">我的记录</RouterLink>
+          <RouterLink to="/me/claims">我的认领</RouterLink>
           <RouterLink v-if="auth.isAdmin" to="/admin">管理台</RouterLink>
         </nav>
 
         <div class="account-actions">
+          <NotificationBell />
           <template v-if="auth.user">
             <span class="user-chip">{{ auth.user.displayName }}</span>
             <button class="text-button" type="button" @click="signOut">退出</button>
