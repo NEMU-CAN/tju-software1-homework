@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 import { catalogApi } from '@/api/catalog'
 import ClaimApplyModal from '@/components/ClaimApplyModal.vue'
@@ -55,13 +55,32 @@ const asideText = computed(() => {
   return '只有公开且处于可认领状态的拾获记录可以提交认领申请。'
 })
 
-onMounted(async () => {
+let loadGeneration = 0
+
+async function loadItem(targetId: string) {
+  const current = ++loadGeneration
+  item.value = null
+  error.value = ''
+  showClaimModal.value = false
+  claimNotice.value = ''
+  claimSubmitted.value = false
+  reportOpen.value = false
+  reportNotice.value = ''
   try {
-    item.value = await catalogApi.item(props.id)
+    const detail = await catalogApi.item(targetId)
+    if (current === loadGeneration) {
+      item.value = detail
+    }
   } catch (reason) {
-    error.value = reason instanceof Error ? reason.message : '记录加载失败'
+    if (current === loadGeneration) {
+      error.value = reason instanceof Error ? reason.message : '记录加载失败'
+    }
   }
-})
+}
+
+watch(() => props.id, (nextId) => {
+  void loadItem(nextId)
+}, { immediate: true })
 
 function openClaim() {
   if (!auth.isLoggedIn) {
@@ -110,7 +129,7 @@ async function handleClaimed(claim: ClaimDetail) {
             <strong>隐私提醒</strong>
             <p>公开详情不会展示物品私密特征。提交认领时，请说明只有失主可能知道的信息，避免填写证件号、电话或住址。</p>
           </div>
-          <SimilarItemsPanel :item-id="item.id" />
+          <SimilarItemsPanel :key="item.id" :item-id="item.id" />
         </div>
         <aside class="detail-action-card">
           <span class="status-dot"></span>

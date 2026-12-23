@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onMounted, ref } from 'vue'
+import { ref, watch } from 'vue'
 import { RouterLink } from 'vue-router'
 import { similarityApi } from '@/api/similarity'
 import type { SimilarityResult } from '@/types/api'
@@ -9,15 +9,28 @@ const result = ref<SimilarityResult | null>(null)
 const loading = ref(true)
 const error = ref('')
 
-onMounted(async () => {
+let requestSeq = 0
+
+watch(() => props.itemId, async (nextItemId) => {
+  const current = ++requestSeq
+  loading.value = true
+  error.value = ''
+  result.value = null
   try {
-    result.value = await similarityApi.find(props.itemId)
+    const data = await similarityApi.find(nextItemId)
+    if (current === requestSeq) {
+      result.value = data
+    }
   } catch (reason) {
-    error.value = reason instanceof Error ? reason.message : '相似推荐加载失败'
+    if (current === requestSeq) {
+      error.value = reason instanceof Error ? reason.message : '相似推荐加载失败'
+    }
   } finally {
-    loading.value = false
+    if (current === requestSeq) {
+      loading.value = false
+    }
   }
-})
+}, { immediate: true })
 
 const labels = { CATEGORY: '类别', KEYWORD: '描述', LOCATION: '地点', TIME: '时间' }
 </script>

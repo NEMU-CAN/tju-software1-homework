@@ -4,7 +4,6 @@ import ItemsView from '@/views/ItemsView.vue'
 import ItemDetailView from '@/views/ItemDetailView.vue'
 import LoginView from '@/views/LoginView.vue'
 import AdminView from '@/views/AdminView.vue'
-import ModulePlaceholderView from '@/views/ModulePlaceholderView.vue'
 import MyClaimsView from '@/views/MyClaimsView.vue'
 import { useAuthStore } from '@/stores/auth'
 
