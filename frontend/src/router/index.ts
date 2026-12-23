@@ -5,6 +5,7 @@ import ItemDetailView from '@/views/ItemDetailView.vue'
 import LoginView from '@/views/LoginView.vue'
 import AdminView from '@/views/AdminView.vue'
 import ModulePlaceholderView from '@/views/ModulePlaceholderView.vue'
+import MyClaimsView from '@/views/MyClaimsView.vue'
 import { useAuthStore } from '@/stores/auth'
 
 const router = createRouter({
@@ -30,9 +31,8 @@ const router = createRouter({
     {
       path: '/me/claims',
       name: 'my-claims',
-      component: ModulePlaceholderView,
+      component: MyClaimsView,
       meta: { requiresAuth: true },
-      props: { moduleName: '我的认领', owner: '成员 3 · 认领与通知', milestone: 'P0 · 核心闭环' },
     },
     {
       path: '/admin',
